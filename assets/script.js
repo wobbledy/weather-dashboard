@@ -1,106 +1,98 @@
-var citySearched;
+var apiKey = '61653e3c08785e76f3c18d12e341aa0c';
 
 
-//Gets the user's input from the form and saves it to local storage
-function getUserInput() {
+//Gets the city from the search box when the form is submitted
+function getUserInput(event) {
     event.preventDefault();
-    var cityInput = document.getElementById("city").value;
-    addSearch(cityInput);
-    getWeather(cityInput);
-
+    var cityInput = document.getElementById("city").value.trim();
+    if (cityInput !== "") {
+        getWeather(cityInput);
+    }
 }
 
 //Weather API call
 function getWeather(city) {
     //Lets us use the city instead of coordinates and sets the units to imperial
-    var requestURL = 'https://api.openweathermap.org/data/2.5/forecast?q=' + city + '&appid=61653e3c08785e76f3c18d12e341aa0c&units=imperial'
+    var requestURL = 'https://api.openweathermap.org/data/2.5/forecast?q=' + city + '&appid=' + apiKey + '&units=imperial';
+    document.getElementById("error").textContent = "";
+
     fetch(requestURL)
         .then(function (response) {
             return response.json();
         })
-        .then(function(data) {
+        .then(function (data) {
+            //The API sends back cod "200" when it finds the city
+            if (data.cod !== "200") {
+                document.getElementById("error").textContent = "City not found. Check the spelling and try again.";
+                return;
+            }
             displayWeather(data);
-        })
+            addToLocalStorage(data.city.name);
+            showSearchHistory();
+        });
 }
 
-//Appends what was searched to below the searchbox
-function addSearch(cityName) {
-    var cityEl = document.createElement("li");
-    cityEl.textContent = cityName;
-    document.getElementById("cityList").appendChild(cityEl);
-
-    addToLocalStorage(cityName);
-}
-
-//Adds city to an array in local storage
+//Saves the city in local storage, unless it's already saved
 function addToLocalStorage(cityName) {
-    var storedCitiesString = localStorage.getItem("citySearched");
-    var storedCitiesArray = JSON.parse(storedCitiesString) || [];
-    storedCitiesArray.push(cityName);
-    localStorage.setItem("citySearched", JSON.stringify(storedCitiesArray));
+    var cities = JSON.parse(localStorage.getItem("citySearched")) || [];
+    if (!cities.includes(cityName)) {
+        cities.push(cityName);
+    }
+    localStorage.setItem("citySearched", JSON.stringify(cities));
 }
 
-//Checks if anything is in local storage and reloads them onto the page
-function reloadLocalStorage() {
-    if (citySearched === null) {
-        return;
-    }
-    var storedCitiesString = localStorage.getItem("citySearched");
-    var storedCitiesArray = JSON.parse(storedCitiesString) || [];
-    
-    for (var i = 0; i < storedCitiesArray.length; i++) {
-        var cityEl = document.createElement("li");
-        cityEl.textContent = storedCitiesArray[i];
-        document.getElementById("cityList").appendChild(cityEl);
+//Shows each saved city as a button that searches for it again
+function showSearchHistory() {
+    var cities = JSON.parse(localStorage.getItem("citySearched")) || [];
+    var cityList = document.getElementById("cityList");
+    cityList.innerHTML = "";
+
+    for (var i = 0; i < cities.length; i++) {
+        var button = document.createElement("button");
+        button.className = "btn btn-outline-secondary w-100 mb-2";
+        button.textContent = cities[i];
+        button.addEventListener("click", function (event) {
+            getWeather(event.target.textContent);
+        });
+        cityList.appendChild(button);
     }
 }
 
+//Shows the current weather and the next 5 days
 function displayWeather(data) {
 
     //Current Day
-    var cityEl = document.getElementById("weatherWindow");
-    var cityName = data.city.name;
-    cityEl.append(cityName);
+    var today = data.list[0];
+    document.getElementById("cityName").textContent = data.city.name;
+    document.getElementById("date").textContent = new Date().toLocaleDateString();
+    document.getElementById("icon").src = "https://openweathermap.org/img/wn/" + today.weather[0].icon + "@2x.png";
+    document.getElementById("temp").textContent = "Temp: " + Math.round(today.main.temp) + " °F";
+    document.getElementById("wind").textContent = "Wind: " + Math.round(today.wind.speed) + " MPH";
+    document.getElementById("humidity").textContent = "Humidity: " + today.main.humidity + " %";
+    document.getElementById("current").classList.remove("d-none");
 
-    var currentDate = new Date(data.list[0].dt * 1000);
-    var dateEl = document.getElementById("date");
-    dateEl.append("Date: " + currentDate);
+    //Next 5 days. The API gives a reading every 3 hours, so every 8th reading is one day later.
+    var forecast = document.getElementById("forecast");
+    forecast.innerHTML = "";
 
-    var tempEl = document.getElementById("temp");
-    var temp = data.list[0].main.temp;
-    tempEl.append("Temp: " + temp + " °F");
+    for (var i = 7; i < data.list.length; i += 8) {
+        var day = data.list[i];
+        var date = new Date(day.dt * 1000).toLocaleDateString();
 
-    var windEl = document.getElementById("wind");
-    var wind = data.list[0].wind.speed;
-    windEl.append("Wind: " + wind + " MPH");
-
-
-    var humidityEl = document.getElementById("humidity");
-    var humidity = data.list[0].main.humidity;
-    humidityEl.append("Humidity: " + humidity + " %");
-
-    //Next Day
-    var cityEl = document.getElementById("weatherWindow1");
-    var cityName = data.city.name;
-    cityEl.append(cityName);
-
-    var nextDate = new Date(data.list[2].dt * 1000);
-    var dateEl = document.getElementById("date1");
-    dateEl.append("Date: " + nextDate);
-
-    var tempEl = document.getElementById("temp1");
-    var temp = data.list[1].main.temp;
-    tempEl.append("Temp: " + temp + " °F");
-
-    var windEl = document.getElementById("wind1");
-    var wind = data.list[1].wind.speed;
-    windEl.append("Wind: " + wind + " MPH");
-
-
-    var humidityEl = document.getElementById("humidity1");
-    var humidity = data.list[1].main.humidity;
-    humidityEl.append("Humidity: " + humidity + " %");
-
+        var card = document.createElement("div");
+        card.className = "col-6 col-lg";
+        card.innerHTML =
+            '<div class="border border-dark rounded p-3 h-100 weatherWhat">' +
+                '<h4 class="h6">' + date + '</h4>' +
+                '<img src="https://openweathermap.org/img/wn/' + day.weather[0].icon + '@2x.png" alt="" width="48" height="48">' +
+                '<p class="mb-1 small">Temp: ' + Math.round(day.main.temp) + ' °F</p>' +
+                '<p class="mb-1 small">Wind: ' + Math.round(day.wind.speed) + ' MPH</p>' +
+                '<p class="mb-1 small">Humidity: ' + day.main.humidity + ' %</p>' +
+            '</div>';
+        forecast.appendChild(card);
+    }
+    document.getElementById("forecastTitle").classList.remove("d-none");
 }
 
-reloadLocalStorage();
+document.getElementById("searchForm").addEventListener("submit", getUserInput);
+showSearchHistory();
