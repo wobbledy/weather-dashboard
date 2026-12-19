@@ -1,8 +1,26 @@
-h1 {
+body {
+    background-color: #f2f7fb;
+}
+
+header {
     background-image: linear-gradient(Aqua, rgb(0, 162, 255));
-    padding: 12px;
-    margin: 0;
+    padding: 18px 12px 12px;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+h1 {
+    margin: 0;
+    font-weight: bold;
+}
+
+.subtitle {
+    margin: 4px 0 0;
+}
+
+/* White boxes for the search form and the welcome message */
+.panel {
+    background-color: white;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
 .weatherWhat {
@@ -10,18 +28,57 @@ h1 {
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
 }
 
-/* Lines the current weather up with the search box */
-#current p {
-    margin-bottom: 0.5rem;
+.big-temp {
+    font-size: 3.5rem;
+    font-weight: bold;
 }
 
 .weatherWhat h4 {
     font-weight: bold;
 }
 
+/* Forecast cards lift up a little when you hover them */
+.forecast-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.forecast-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2);
+}
+
+.history-btn {
+    text-align: left;
+    background-color: white;
+    border: 1px solid #dde6ee;
+}
+
+.history-btn:hover {
+    border-color: rgb(0, 162, 255);
+}
+
+.fade-in {
+    animation: fadeIn 0.4s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 /* Keeps the title on one line on phones */
 @media (max-width: 576px) {
     h1 {
         font-size: 1.75rem;
+    }
+
+    .big-temp {
+        font-size: 2.5rem;
     }
 }
