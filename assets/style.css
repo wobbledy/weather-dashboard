@@ -1,9 +1,27 @@
 h1 {
     background-image: linear-gradient(Aqua, rgb(0, 162, 255));
-    padding: 5px;
+    padding: 12px;
     margin: 0;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
 }
 
 .weatherWhat {
     background-image: linear-gradient(Aqua, rgb(0, 162, 255));
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+/* Lines the current weather up with the search box */
+#current p {
+    margin-bottom: 0.5rem;
+}
+
+.weatherWhat h4 {
+    font-weight: bold;
+}
+
+/* Keeps the title on one line on phones */
+@media (max-width: 576px) {
+    h1 {
+        font-size: 1.75rem;
+    }
 }
